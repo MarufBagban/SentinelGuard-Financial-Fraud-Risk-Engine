@@ -22,17 +22,17 @@ from sklearn.metrics import (
 )
 
 from .config import (
+    CATEGORICAL_FEATURES,
     COST_FALSE_NEGATIVE,
     COST_FALSE_POSITIVE,
     FIGURES_DIR,
     METRICS_DIR,
     MODELS_DIR,
+    NUMERIC_FEATURES,
     PROCESSED_DATA_DIR,
     PROJECT_ROOT,
     TARGET_COL,
     THRESHOLD_GRID,
-    NUMERIC_FEATURES,
-    CATEGORICAL_FEATURES,
 )
 from .threshold_policy import save_threshold_policy_artifacts
 from .validation import validate_training_dataframe
@@ -50,33 +50,23 @@ def as_repo_relative_path(path: Path) -> str:
         return path.as_posix()
 
 
-
-
 def load_model_and_data():
     """Load model and all three processed datasets."""
 
     model_path = MODELS_DIR / "fraud_pipeline.joblib"
 
     if not model_path.exists():
-        raise FileNotFoundError(
-            f"Model not found at {model_path}. "
-            "Run train_model.py first."
-        )
+        raise FileNotFoundError(f"Model not found at {model_path}. " "Run train_model.py first.")
 
     model = joblib.load(model_path)
 
     train_path = PROCESSED_DATA_DIR / "transactions_train.csv"
-    validation_path = (
-        PROCESSED_DATA_DIR / "transactions_validation.csv"
-    )
+    validation_path = PROCESSED_DATA_DIR / "transactions_validation.csv"
     test_path = PROCESSED_DATA_DIR / "transactions_test.csv"
 
     for path in [train_path, validation_path, test_path]:
         if not path.exists():
-            raise FileNotFoundError(
-                f"Dataset not found: {path}. "
-                "Run data_prep.py first."
-            )
+            raise FileNotFoundError(f"Dataset not found: {path}. " "Run data_prep.py first.")
 
     train_df = pd.read_csv(train_path)
     validation_df = pd.read_csv(validation_path)
@@ -95,9 +85,7 @@ def load_model_and_data():
         context="processed test data",
     )
 
-    feature_columns = (
-        NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    )
+    feature_columns = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
     X_train = train_df[feature_columns].copy()
     y_train = train_df[TARGET_COL].astype(int)
@@ -117,8 +105,6 @@ def load_model_and_data():
         X_test,
         y_test,
     )
-
-
 
 
 def compute_probability_metrics(y_true: np.ndarray, y_proba: np.ndarray) -> dict[str, float]:
@@ -335,7 +321,6 @@ def plot_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray, threshold: flo
     print(f"Saved confusion matrix to: {as_repo_relative_path(cm_path)}")
 
 
-
 def main() -> None:
     (
         model,
@@ -348,9 +333,7 @@ def main() -> None:
     ) = load_model_and_data()
 
     # Generate probabilities separately.
-    validation_proba = model.predict_proba(
-        X_validation
-    )[:, 1]
+    validation_proba = model.predict_proba(X_validation)[:, 1]
 
     test_proba = model.predict_proba(X_test)[:, 1]
 
@@ -427,35 +410,18 @@ def main() -> None:
         "cost_false_negative": COST_FALSE_NEGATIVE,
         "cost_false_positive": COST_FALSE_POSITIVE,
         "artifacts": {
-            "threshold_search_json": as_repo_relative_path(
-                threshold_search_path
-            ),
-            "threshold_search_csv": as_repo_relative_path(
-                METRICS_DIR / "threshold_search.csv"
-            ),
+            "threshold_search_json": as_repo_relative_path(threshold_search_path),
+            "threshold_search_csv": as_repo_relative_path(METRICS_DIR / "threshold_search.csv"),
             "threshold_json": as_repo_relative_path(threshold_path),
-            "roc_curve": as_repo_relative_path(
-                FIGURES_DIR / "roc_curve.png"
-            ),
-            "pr_curve": as_repo_relative_path(
-                FIGURES_DIR / "pr_curve.png"
-            ),
-            "calibration_curve": as_repo_relative_path(
-                FIGURES_DIR / "calibration_curve.png"
-            ),
-            "threshold_cost_curve": as_repo_relative_path(
-                FIGURES_DIR / "threshold_cost_curve.png"
-            ),
-            "threshold_tradeoffs": as_repo_relative_path(
-                FIGURES_DIR / "threshold_tradeoffs.png"
-            ),
-            "confusion_matrix": as_repo_relative_path(
-                FIGURES_DIR / "confusion_matrix.png"
-            ),
+            "roc_curve": as_repo_relative_path(FIGURES_DIR / "roc_curve.png"),
+            "pr_curve": as_repo_relative_path(FIGURES_DIR / "pr_curve.png"),
+            "calibration_curve": as_repo_relative_path(FIGURES_DIR / "calibration_curve.png"),
+            "threshold_cost_curve": as_repo_relative_path(FIGURES_DIR / "threshold_cost_curve.png"),
+            "threshold_tradeoffs": as_repo_relative_path(FIGURES_DIR / "threshold_tradeoffs.png"),
+            "confusion_matrix": as_repo_relative_path(FIGURES_DIR / "confusion_matrix.png"),
         },
         "threshold_policy_artifacts": {
-            key: as_repo_relative_path(path)
-            for key, path in policy_paths.items()
+            key: as_repo_relative_path(path) for key, path in policy_paths.items()
         },
         "note": (
             "Threshold selected using validation data only. "
@@ -482,15 +448,9 @@ def main() -> None:
     print("\n=== Final test classification metrics ===")
     print(json.dumps(final_test_metrics, indent=2))
 
-    print(
-        f"\nSaved evaluation summary to: "
-        f"{as_repo_relative_path(summary_path)}"
-    )
+    print(f"\nSaved evaluation summary to: " f"{as_repo_relative_path(summary_path)}")
 
-    print(
-        f"Saved selected threshold to: "
-        f"{as_repo_relative_path(threshold_path)}"
-    )
+    print(f"Saved selected threshold to: " f"{as_repo_relative_path(threshold_path)}")
 
     # Final test data is used for final performance plots.
     plot_roc_pr_curves(y_test.to_numpy(), test_proba)
@@ -500,9 +460,7 @@ def main() -> None:
     plot_threshold_cost_curve(validation_results)
     plot_threshold_tradeoffs(validation_results)
 
-    y_pred_test = (
-        test_proba >= best["threshold"]
-    ).astype(int)
+    y_pred_test = (test_proba >= best["threshold"]).astype(int)
 
     plot_confusion_matrix(
         y_test.to_numpy(),
@@ -513,7 +471,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
-

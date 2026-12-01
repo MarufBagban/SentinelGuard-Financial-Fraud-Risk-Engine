@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -7,7 +6,6 @@ from pathlib import Path
 
 import pandas as pd
 from imblearn.over_sampling import SMOTENC
-from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -25,27 +23,21 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from .config import (
     CATEGORICAL_FEATURES,
     NUMERIC_FEATURES,
-    TARGET_COL,
     RANDOM_STATE,
+    TARGET_COL,
 )
-from .features import build_preprocessor, build_model
+from .features import build_model, build_preprocessor
 from .validation import validate_training_dataframe
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-TRAIN_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "transactions_train.csv"
-)
-VALIDATION_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
-)
+TRAIN_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_train.csv"
+VALIDATION_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
 
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "metrics"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 THRESHOLD = 0.50
-
 
 
 def load_data():
@@ -61,9 +53,7 @@ def load_data():
         context="validation data",
     )
 
-    feature_columns = (
-        NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    )
+    feature_columns = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
     X_train = train_df[feature_columns].copy()
     y_train = train_df[TARGET_COL].astype(int)
@@ -77,7 +67,6 @@ def load_data():
         X_validation[column] = X_validation[column].astype(str)
 
     return X_train, y_train, X_validation, y_validation
-
 
 
 def build_logistic_pipeline() -> Pipeline:
@@ -138,24 +127,12 @@ def calculate_metrics(
 
     return {
         "roc_auc": float(roc_auc_score(y_true, probabilities)),
-        "average_precision": float(
-            average_precision_score(y_true, probabilities)
-        ),
-        "precision": float(
-            precision_score(y_true, predictions, zero_division=0)
-        ),
-        "recall": float(
-            recall_score(y_true, predictions, zero_division=0)
-        ),
-        "f1": float(
-            f1_score(y_true, predictions, zero_division=0)
-        ),
-        "false_positive_rate": float(
-            fp / (fp + tn) if (fp + tn) else 0.0
-        ),
-        "specificity": float(
-            tn / (tn + fp) if (tn + fp) else 0.0
-        ),
+        "average_precision": float(average_precision_score(y_true, probabilities)),
+        "precision": float(precision_score(y_true, predictions, zero_division=0)),
+        "recall": float(recall_score(y_true, predictions, zero_division=0)),
+        "f1": float(f1_score(y_true, predictions, zero_division=0)),
+        "false_positive_rate": float(fp / (fp + tn) if (fp + tn) else 0.0),
+        "specificity": float(tn / (tn + fp) if (tn + fp) else 0.0),
         "flagged_rate": float(predictions.mean()),
         "tp": int(tp),
         "fp": int(fp),
@@ -170,10 +147,7 @@ def apply_smote_to_training_data(X_train, y_train):
 
     SMOTENC handles categorical columns as categorical values.
     """
-    categorical_indices = [
-        X_train.columns.get_loc(column)
-        for column in CATEGORICAL_FEATURES
-    ]
+    categorical_indices = [X_train.columns.get_loc(column) for column in CATEGORICAL_FEATURES]
 
     sampler = SMOTENC(
         categorical_features=categorical_indices,
@@ -193,9 +167,7 @@ def apply_smote_to_training_data(X_train, y_train):
     )
 
     for column in CATEGORICAL_FEATURES:
-        X_resampled[column] = X_resampled[column].astype(
-            X_train[column].dtype
-        )
+        X_resampled[column] = X_resampled[column].astype(X_train[column].dtype)
 
     y_resampled = pd.Series(
         y_resampled,

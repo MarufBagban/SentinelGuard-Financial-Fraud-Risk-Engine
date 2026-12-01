@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 # Project paths
@@ -55,11 +54,7 @@ NUMERIC_FEATURES = [
 ]
 
 # IDs are kept separate and are not used as model features.
-FEATURE_COLS = (
-    NUMERIC_FEATURES
-    + CATEGORICAL_FEATURES
-    + ID_COLS
-)
+FEATURE_COLS = NUMERIC_FEATURES + CATEGORICAL_FEATURES + ID_COLS
 
 
 # Dataset configuration
@@ -75,10 +70,7 @@ TARGET_INFERENCE_LATENCY_MS = 100
 
 # Threshold search configuration
 # Tests thresholds from 0.05 to 0.99 in increments of 0.01.
-THRESHOLD_GRID = [
-    i / 100
-    for i in range(5, 100)
-]
+THRESHOLD_GRID = [i / 100 for i in range(5, 100)]
 
 
 # Illustrative business cost assumptions.

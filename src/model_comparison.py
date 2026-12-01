@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -6,8 +5,6 @@ import time
 from pathlib import Path
 
 import pandas as pd
-from xgboost import XGBClassifier
-
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
@@ -18,30 +15,42 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.pipeline import Pipeline
+from xgboost import XGBClassifier
 
 from .config import (
-    TARGET_COL,
-    NUMERIC_FEATURES,
     CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
+    TARGET_COL,
 )
-from .features import build_preprocessor, build_model
+from .features import build_model, build_preprocessor
 from .validation import validate_training_dataframe
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 TRAIN_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_train.csv"
-VALIDATION_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
-)
+VALIDATION_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
 
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "metrics"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 THRESHOLDS = [
-    0.10, 0.15, 0.20, 0.25, 0.30, 0.35,
-    0.40, 0.45, 0.50, 0.55, 0.60, 0.65,
-    0.70, 0.75, 0.80, 0.85, 0.90,
+    0.10,
+    0.15,
+    0.20,
+    0.25,
+    0.30,
+    0.35,
+    0.40,
+    0.45,
+    0.50,
+    0.55,
+    0.60,
+    0.65,
+    0.70,
+    0.75,
+    0.80,
+    0.85,
+    0.90,
 ]
 
 TARGET_RECALL = 0.80
@@ -121,21 +130,11 @@ def calculate_threshold_metrics(
 
     return {
         "threshold": threshold,
-        "precision": float(
-            precision_score(y_true, predictions, zero_division=0)
-        ),
-        "recall": float(
-            recall_score(y_true, predictions, zero_division=0)
-        ),
-        "f1": float(
-            f1_score(y_true, predictions, zero_division=0)
-        ),
-        "false_positive_rate": float(
-            fp / (fp + tn) if (fp + tn) else 0.0
-        ),
-        "specificity": float(
-            tn / (tn + fp) if (tn + fp) else 0.0
-        ),
+        "precision": float(precision_score(y_true, predictions, zero_division=0)),
+        "recall": float(recall_score(y_true, predictions, zero_division=0)),
+        "f1": float(f1_score(y_true, predictions, zero_division=0)),
+        "false_positive_rate": float(fp / (fp + tn) if (fp + tn) else 0.0),
+        "specificity": float(tn / (tn + fp) if (tn + fp) else 0.0),
         "flagged_rate": float(predictions.mean()),
         "tp": int(tp),
         "fp": int(fp),
@@ -168,17 +167,9 @@ def evaluate_model(
 
     model_summary = {
         "model": name,
-        "roc_auc": float(
-            roc_auc_score(y_validation, probabilities)
-        ),
-        "average_precision": float(
-            average_precision_score(y_validation, probabilities)
-        ),
-        **{
-            key: value
-            for key, value in baseline_metrics.items()
-            if key != "threshold"
-        },
+        "roc_auc": float(roc_auc_score(y_validation, probabilities)),
+        "average_precision": float(average_precision_score(y_validation, probabilities)),
+        **{key: value for key, value in baseline_metrics.items() if key != "threshold"},
         "training_time_seconds": round(training_time, 4),
     }
 
@@ -205,10 +196,7 @@ def summarize_best_thresholds(
         key=lambda row: row["f1"],
     )
 
-    high_recall_candidates = [
-        row for row in threshold_results
-        if row["recall"] > TARGET_RECALL
-    ]
+    high_recall_candidates = [row for row in threshold_results if row["recall"] > TARGET_RECALL]
 
     best_high_recall = None
 
@@ -292,9 +280,7 @@ def main():
         model_summaries.append(summary)
         all_threshold_results.extend(threshold_results)
 
-        best_threshold_summaries[name] = summarize_best_thresholds(
-            threshold_results
-        )
+        best_threshold_summaries[name] = summarize_best_thresholds(threshold_results)
 
         print("\nBaseline metrics at threshold 0.50:")
         print(json.dumps(summary, indent=2))

@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import csv
@@ -121,13 +120,9 @@ def build_threshold_policy_candidates(
         requirement: str,
     ) -> None:
         if row is None:
-            candidates.append(
-                _unavailable_policy(name, requirement)
-            )
+            candidates.append(_unavailable_policy(name, requirement))
         else:
-            candidates.append(
-                _policy_row(name, row, rationale)
-            )
+            candidates.append(_policy_row(name, row, rationale))
 
     # 1. Cost-optimized policy.
     cost_optimized = _min_by(
@@ -164,10 +159,7 @@ def build_threshold_policy_candidates(
     )
 
     # 3. High-recall policy.
-    high_recall_pool = [
-        r for r in rows
-        if _number(r.get("recall"), -1.0) > target_recall
-    ]
+    high_recall_pool = [r for r in rows if _number(r.get("recall"), -1.0) > target_recall]
 
     high_recall = _min_by(
         high_recall_pool,
@@ -181,17 +173,12 @@ def build_threshold_policy_candidates(
     add(
         "high_recall",
         high_recall,
-        f"Achieves recall greater than {target_recall:.0%} "
-        "while minimizing cost.",
-        f"No tested threshold achieved recall greater than "
-        f"{target_recall:.0%}.",
+        f"Achieves recall greater than {target_recall:.0%} " "while minimizing cost.",
+        f"No tested threshold achieved recall greater than " f"{target_recall:.0%}.",
     )
 
     # 4. High-precision policy.
-    high_precision_pool = [
-        r for r in rows
-        if _number(r.get("precision"), -1.0) >= target_precision
-    ]
+    high_precision_pool = [r for r in rows if _number(r.get("precision"), -1.0) >= target_precision]
 
     high_precision = _max_by(
         high_precision_pool,
@@ -206,15 +193,12 @@ def build_threshold_policy_candidates(
         high_precision,
         f"Maintains precision of at least {target_precision:.0%} "
         "while preserving as much recall as possible.",
-        f"No tested threshold achieved precision of at least "
-        f"{target_precision:.0%}.",
+        f"No tested threshold achieved precision of at least " f"{target_precision:.0%}.",
     )
 
     # 5. Review-capacity policy.
     review_capacity_pool = [
-        r for r in rows
-        if _number(r.get("flagged_rate"), float("inf"))
-        <= max_review_rate
+        r for r in rows if _number(r.get("flagged_rate"), float("inf")) <= max_review_rate
     ]
 
     review_capacity = _min_by(
@@ -228,22 +212,18 @@ def build_threshold_policy_candidates(
     add(
         "review_capacity",
         review_capacity,
-        f"Keeps the flagged/review rate at or below "
-        f"{max_review_rate:.0%}.",
-        f"No tested threshold kept the flagged rate at or below "
-        f"{max_review_rate:.0%}.",
+        f"Keeps the flagged/review rate at or below " f"{max_review_rate:.0%}.",
+        f"No tested threshold kept the flagged rate at or below " f"{max_review_rate:.0%}.",
     )
 
     # 6. Target-compliant policy.
     # Both project requirements must be satisfied simultaneously.
     target_compliant_pool = [
-        r for r in rows
+        r
+        for r in rows
         if (
             _number(r.get("recall"), -1.0) > target_recall
-            and
-            _number(
-                r.get("false_positive_rate"), float("inf")
-            ) < target_false_positive_rate
+            and _number(r.get("false_positive_rate"), float("inf")) < target_false_positive_rate
         )
     ]
 
@@ -292,28 +272,18 @@ def build_threshold_policy_summary(
     )
 
     target_policy = next(
-        (
-            row for row in candidates
-            if row["policy"] == "target_compliant"
-        ),
+        (row for row in candidates if row["policy"] == "target_compliant"),
         None,
     )
 
-    target_met = (
-        target_policy is not None
-        and target_policy["status"] == "available"
-    )
+    target_met = target_policy is not None and target_policy["status"] == "available"
 
-    recommended_policy = (
-        "target_compliant" if target_met else "cost_optimized"
-    )
+    recommended_policy = "target_compliant" if target_met else "cost_optimized"
 
     recommendation_rationale = (
-        "A threshold satisfying both project performance targets "
-        "was found."
+        "A threshold satisfying both project performance targets " "was found."
         if target_met
-        else
-        "No threshold satisfied both project targets. "
+        else "No threshold satisfied both project targets. "
         "Cost-optimized policy is provided as a fallback, "
         "not as a claim that project targets were achieved."
     )
@@ -323,16 +293,12 @@ def build_threshold_policy_summary(
         "recommended_policy": recommended_policy,
         "recommendation_rationale": recommendation_rationale,
         "target_compliance_status": (
-            "achieved_on_threshold_search_data"
-            if target_met
-            else "target_not_met"
+            "achieved_on_threshold_search_data" if target_met else "target_not_met"
         ),
         "selected_threshold": best_threshold,
         "project_targets": {
             "fraud_recall": f"> {target_recall:.0%}",
-            "false_positive_rate": (
-                f"< {target_false_positive_rate:.0%}"
-            ),
+            "false_positive_rate": (f"< {target_false_positive_rate:.0%}"),
             "inference_latency": "< 100 ms",
         },
         "analyst_policy_settings": {
@@ -350,8 +316,7 @@ def build_threshold_policy_summary(
         },
         "policy_candidates": candidates,
         "notes": [
-            "These policies are decision-support artifacts, not "
-            "automatic approval rules.",
+            "These policies are decision-support artifacts, not " "automatic approval rules.",
             "A target_not_met status means no tested threshold "
             "satisfied that policy requirement.",
             "The recommended fallback policy is not guaranteed "
@@ -448,8 +413,7 @@ def _render_markdown_policy(summary: dict[str, Any]) -> str:
     lines = [
         "# Fraud Threshold Policy",
         "",
-        "This file summarizes candidate decision thresholds "
-        "for fraud-risk review.",
+        "This file summarizes candidate decision thresholds " "for fraud-risk review.",
         "",
         "## Recommendation",
         "",
@@ -496,10 +460,8 @@ def _render_markdown_policy(summary: dict[str, Any]) -> str:
             "## Project performance targets",
             "",
             f"- Fraud recall: `{targets.get('fraud_recall', 'n/a')}`",
-            f"- False positive rate: "
-            f"`{targets.get('false_positive_rate', 'n/a')}`",
-            f"- Inference latency: "
-            f"`{targets.get('inference_latency', 'n/a')}`",
+            f"- False positive rate: " f"`{targets.get('false_positive_rate', 'n/a')}`",
+            f"- Inference latency: " f"`{targets.get('inference_latency', 'n/a')}`",
             "",
             "These are target requirements, not confirmed achievements.",
             "",

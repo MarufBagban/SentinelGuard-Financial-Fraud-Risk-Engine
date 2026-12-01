@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -13,12 +12,12 @@ from sklearn.metrics import (
 )
 
 from .config import (
+    CATEGORICAL_FEATURES,
     METRICS_DIR,
     MODELS_DIR,
+    NUMERIC_FEATURES,
     PROCESSED_DATA_DIR,
     TARGET_COL,
-    NUMERIC_FEATURES,
-    CATEGORICAL_FEATURES,
 )
 from .features import build_pipeline
 from .validation import validate_training_dataframe
@@ -28,9 +27,7 @@ def load_processed_data():
     """Load and validate train and validation datasets."""
 
     train_path = PROCESSED_DATA_DIR / "transactions_train.csv"
-    validation_path = (
-        PROCESSED_DATA_DIR / "transactions_validation.csv"
-    )
+    validation_path = PROCESSED_DATA_DIR / "transactions_validation.csv"
 
     if not train_path.exists() or not validation_path.exists():
         raise FileNotFoundError(
@@ -53,15 +50,12 @@ def load_processed_data():
     return train_df, validation_df
 
 
-
 def train_and_evaluate() -> dict:
     """Train on training data and evaluate on validation data."""
 
     train_df, validation_df = load_processed_data()
 
-    feature_columns = (
-        NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    )
+    feature_columns = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
     X_train = train_df[feature_columns].copy()
     y_train = train_df[TARGET_COL].astype(int)
@@ -131,7 +125,6 @@ def train_and_evaluate() -> dict:
     print(f"Brier score: {brier_score:.4f}")
 
     return metrics
-
 
 
 def main() -> None:

@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -6,34 +5,31 @@ import time
 from pathlib import Path
 
 import pandas as pd
-from sklearn.model_selection import RandomizedSearchCV
 from sklearn.metrics import (
     average_precision_score,
+    confusion_matrix,
     f1_score,
     precision_score,
     recall_score,
     roc_auc_score,
-    confusion_matrix,
 )
+from sklearn.model_selection import RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
 from .config import (
-    TARGET_COL,
-    NUMERIC_FEATURES,
     CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
     RANDOM_STATE,
+    TARGET_COL,
 )
 from .features import build_preprocessor
 from .validation import validate_training_dataframe
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 TRAIN_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_train.csv"
-VALIDATION_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
-)
+VALIDATION_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
 
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "metrics"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -88,21 +84,11 @@ def calculate_metrics(y_true, probabilities, threshold=0.50):
     return {
         "threshold": threshold,
         "roc_auc": float(roc_auc_score(y_true, probabilities)),
-        "average_precision": float(
-            average_precision_score(y_true, probabilities)
-        ),
-        "precision": float(
-            precision_score(y_true, predictions, zero_division=0)
-        ),
-        "recall": float(
-            recall_score(y_true, predictions, zero_division=0)
-        ),
-        "f1": float(
-            f1_score(y_true, predictions, zero_division=0)
-        ),
-        "false_positive_rate": float(
-            fp / (fp + tn) if (fp + tn) else 0.0
-        ),
+        "average_precision": float(average_precision_score(y_true, probabilities)),
+        "precision": float(precision_score(y_true, predictions, zero_division=0)),
+        "recall": float(recall_score(y_true, predictions, zero_division=0)),
+        "f1": float(f1_score(y_true, predictions, zero_division=0)),
+        "false_positive_rate": float(fp / (fp + tn) if (fp + tn) else 0.0),
         "tp": int(tp),
         "fp": int(fp),
         "tn": int(tn),
@@ -169,9 +155,7 @@ def main():
 
     best_model = search.best_estimator_
 
-    validation_probabilities = best_model.predict_proba(
-        X_validation
-    )[:, 1]
+    validation_probabilities = best_model.predict_proba(X_validation)[:, 1]
 
     validation_metrics = calculate_metrics(
         y_validation,

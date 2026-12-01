@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -64,9 +63,7 @@ class ThresholdPolicyTests(unittest.TestCase):
         ]
 
     def test_build_threshold_policy_candidates_returns_expected_policies(self) -> None:
-        candidates = build_threshold_policy_candidates(
-            self._threshold_results()
-        )
+        candidates = build_threshold_policy_candidates(self._threshold_results())
         policies = {row["policy"] for row in candidates}
 
         self.assertIn("cost_optimized", policies)
@@ -107,14 +104,9 @@ class ThresholdPolicyTests(unittest.TestCase):
         self.assertGreater(len(summary["policy_candidates"]), 0)
 
     def test_target_compliant_policy_requires_both_targets(self) -> None:
-        candidates = build_threshold_policy_candidates(
-            self._threshold_results()
-        )
+        candidates = build_threshold_policy_candidates(self._threshold_results())
 
-        policy = next(
-            row for row in candidates
-            if row["policy"] == "target_compliant"
-        )
+        policy = next(row for row in candidates if row["policy"] == "target_compliant")
 
         self.assertEqual(policy["status"], "available")
         self.assertGreater(policy["recall"], 0.80)
@@ -136,9 +128,7 @@ class ThresholdPolicyTests(unittest.TestCase):
             self.assertTrue(paths["csv"].exists())
             self.assertTrue(paths["markdown"].exists())
 
-            data = json.loads(
-                paths["json"].read_text(encoding="utf-8")
-            )
+            data = json.loads(paths["json"].read_text(encoding="utf-8"))
 
             self.assertIn("policy_candidates", data)
             self.assertIn("cost_assumptions", data)

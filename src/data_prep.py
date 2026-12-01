@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import pandas as pd
@@ -13,11 +12,10 @@ from .config import (
 from .feature_engineering import add_engineered_features
 from .validation import (
     validate_binary_target,
-    validate_non_empty_dataframe,
     validate_no_missing_required_values,
+    validate_non_empty_dataframe,
     validate_training_dataframe,
 )
-
 
 RAW_FEATURE_COLUMNS = [
     "amount",
@@ -43,16 +41,10 @@ def load_raw_data(path=None):
         context="raw fraud dataset",
     )
 
-    missing = [
-        column
-        for column in REQUIRED_RAW_COLUMNS
-        if column not in df.columns
-    ]
+    missing = [column for column in REQUIRED_RAW_COLUMNS if column not in df.columns]
 
     if missing:
-        raise ValueError(
-            f"Raw dataset is missing required columns: {missing}"
-        )
+        raise ValueError(f"Raw dataset is missing required columns: {missing}")
 
     validate_no_missing_required_values(
         df,
@@ -144,9 +136,7 @@ def main():
     """Prepare and save all three processed datasets."""
     df = load_raw_data()
 
-    train_df, validation_df, test_df = (
-        train_validation_test_split(df)
-    )
+    train_df, validation_df, test_df = train_validation_test_split(df)
 
     # Validate each split.
     for name, split_df in [
@@ -165,11 +155,13 @@ def main():
     print(f"Test samples: {len(test_df):,}")
 
     print("\nEngineered features:")
-    print([
-        "log_amount",
-        "combined_risk_score",
-        "time_period",
-    ])
+    print(
+        [
+            "log_amount",
+            "combined_risk_score",
+            "time_period",
+        ]
+    )
 
     print("\nFraud rates:")
     print(f"Train:      {train_df[TARGET_COL].mean():.2%}")

@@ -1,11 +1,9 @@
-
 from __future__ import annotations
 
 from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
-
 
 SCORE_COLUMNS = {
     "fraud_probability",
@@ -95,9 +93,7 @@ def reason_codes_for_row(
         if fraud_probability >= 0.75:
             reasons.append("Critical model risk score")
         elif fraud_probability >= threshold:
-            reasons.append(
-                "Model score is above the review threshold"
-            )
+            reasons.append("Model score is above the review threshold")
 
     device_risk = _safe_float(row.get("device_risk_score"))
 
@@ -117,54 +113,33 @@ def reason_codes_for_row(
 
     amount = _safe_float(row.get("amount"))
 
-    if (
-        amount is not None
-        and amount_cutoff is not None
-        and amount >= amount_cutoff
-    ):
-        reasons.append(
-            "Transaction amount is high compared with the scoring batch"
-        )
+    if amount is not None and amount_cutoff is not None and amount >= amount_cutoff:
+        reasons.append("Transaction amount is high compared with the scoring batch")
 
     hour = _safe_float(row.get("hour"))
 
     if hour is not None and (hour <= 5 or hour >= 23):
-        reasons.append(
-            "Transaction occurred during unusual hours"
-        )
+        reasons.append("Transaction occurred during unusual hours")
 
-    transaction_type = _safe_str(
-        row.get("transaction_type")
-    ).lower()
+    transaction_type = _safe_str(row.get("transaction_type")).lower()
 
     if transaction_type in {"transfer", "withdrawal", "wire"}:
-        reasons.append(
-            f"Transaction type '{transaction_type}' "
-            "is higher risk in the demo data"
-        )
+        reasons.append(f"Transaction type '{transaction_type}' " "is higher risk in the demo data")
 
-    merchant_category = _safe_str(
-        row.get("merchant_category")
-    ).lower()
+    merchant_category = _safe_str(row.get("merchant_category")).lower()
 
     if merchant_category in {"crypto", "electronics", "luxury"}:
         reasons.append(
-            f"Merchant category '{merchant_category}' "
-            "is higher risk in the demo data"
+            f"Merchant category '{merchant_category}' " "is higher risk in the demo data"
         )
 
     country = _safe_str(row.get("country"))
 
     if country.upper() in {"RU", "CN"}:
-        reasons.append(
-            "Country signal is associated with higher "
-            "synthetic-demo risk"
-        )
+        reasons.append("Country signal is associated with higher " "synthetic-demo risk")
 
     if not reasons:
-        reasons.append(
-            "No strong rule-based risk drivers identified"
-        )
+        reasons.append("No strong rule-based risk drivers identified")
 
     return reasons[:max_reasons]
 
@@ -206,7 +181,7 @@ def humanize_feature_name(feature_name: str) -> str:
         "cat__",
     ):
         if raw.startswith(prefix):
-            raw = raw[len(prefix):]
+            raw = raw[len(prefix) :]
             break
 
     for base in [
@@ -216,7 +191,7 @@ def humanize_feature_name(feature_name: str) -> str:
         "time_period",
     ]:
         if raw.startswith(base + "_"):
-            value = raw[len(base) + 1:].replace("_", " ")
+            value = raw[len(base) + 1 :].replace("_", " ")
 
             friendly_base = FRIENDLY_FEATURE_NAMES.get(
                 base,
@@ -280,17 +255,11 @@ def shap_reason_codes(
         if np.isclose(value, 0.0):
             continue
 
-        feature = humanize_feature_name(
-            str(names[idx])
-        )
+        feature = humanize_feature_name(str(names[idx]))
 
-        direction = (
-            "increased" if value > 0 else "reduced"
-        )
+        direction = "increased" if value > 0 else "reduced"
 
-        reasons.append(
-            f"{feature} {direction} fraud risk"
-        )
+        reasons.append(f"{feature} {direction} fraud risk")
 
         if len(reasons) >= max_reasons:
             break
@@ -305,8 +274,4 @@ def split_reason_codes(
     if value is None or pd.isna(value):
         return []
 
-    return [
-        item.strip()
-        for item in str(value).split(";")
-        if item.strip()
-    ]
+    return [item.strip() for item in str(value).split(";") if item.strip()]

@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import argparse
@@ -11,7 +10,6 @@ import pandas as pd
 from .config import RAW_DATA_PATH, TARGET_COL
 from .feature_engineering import add_engineered_features
 from .validation import validate_training_dataframe
-
 
 TRANSACTION_TYPES = ["purchase", "transfer", "withdrawal", "refund"]
 
@@ -81,9 +79,7 @@ def generate_synthetic_fraud_dataset(
     """
 
     if n_samples < 100:
-        raise ValueError(
-            "n_samples must be at least 100 for a useful fraud dataset."
-        )
+        raise ValueError("n_samples must be at least 100 for a useful fraud dataset.")
 
     if not 0.0 < fraud_rate < 0.5:
         raise ValueError("fraud_rate must be between 0 and 0.5.")
@@ -92,16 +88,11 @@ def generate_synthetic_fraud_dataset(
         raise ValueError("label_noise must be between 0 and 0.3.")
 
     if label_noise >= fraud_rate:
-        raise ValueError(
-            "label_noise must be smaller than fraud_rate."
-        )
+        raise ValueError("label_noise must be smaller than fraud_rate.")
 
     rng = np.random.default_rng(seed)
 
-    base_fraud_rate = (
-        (fraud_rate - label_noise)
-        / (1 - 2 * label_noise)
-    )
+    base_fraud_rate = (fraud_rate - label_noise) / (1 - 2 * label_noise)
 
     true_fraud = rng.random(n_samples) < base_fraud_rate
 
@@ -131,10 +122,7 @@ def generate_synthetic_fraud_dataset(
         size=int(fraud_mask.sum()),
     )
 
-    high_legit = (
-        legit_mask
-        & (rng.random(n_samples) < 0.08)
-    )
+    high_legit = legit_mask & (rng.random(n_samples) < 0.08)
 
     amount[high_legit] *= rng.uniform(
         3.0,
@@ -145,23 +133,63 @@ def generate_synthetic_fraud_dataset(
     amount = np.clip(amount, 2.0, 8_000.0).round(2)
 
     # Transaction hour
-    legit_hour_probs = _normalize_probs([
-        0.015, 0.012, 0.010, 0.010,
-        0.012, 0.018, 0.030, 0.050,
-        0.065, 0.075, 0.075, 0.070,
-        0.065, 0.060, 0.055, 0.052,
-        0.050, 0.048, 0.045, 0.040,
-        0.035, 0.030, 0.023, 0.015,
-    ])
+    legit_hour_probs = _normalize_probs(
+        [
+            0.015,
+            0.012,
+            0.010,
+            0.010,
+            0.012,
+            0.018,
+            0.030,
+            0.050,
+            0.065,
+            0.075,
+            0.075,
+            0.070,
+            0.065,
+            0.060,
+            0.055,
+            0.052,
+            0.050,
+            0.048,
+            0.045,
+            0.040,
+            0.035,
+            0.030,
+            0.023,
+            0.015,
+        ]
+    )
 
-    fraud_hour_probs = _normalize_probs([
-        0.070, 0.080, 0.085, 0.075,
-        0.055, 0.040, 0.030, 0.025,
-        0.025, 0.030, 0.035, 0.035,
-        0.035, 0.035, 0.035, 0.035,
-        0.035, 0.040, 0.045, 0.050,
-        0.055, 0.060, 0.060, 0.060,
-    ])
+    fraud_hour_probs = _normalize_probs(
+        [
+            0.070,
+            0.080,
+            0.085,
+            0.075,
+            0.055,
+            0.040,
+            0.030,
+            0.025,
+            0.025,
+            0.030,
+            0.035,
+            0.035,
+            0.035,
+            0.035,
+            0.035,
+            0.035,
+            0.035,
+            0.040,
+            0.045,
+            0.050,
+            0.055,
+            0.060,
+            0.060,
+            0.060,
+        ]
+    )
 
     hour = np.empty(n_samples, dtype=int)
 
@@ -181,47 +209,25 @@ def generate_synthetic_fraud_dataset(
     device_risk_score = np.empty(n_samples)
     ip_risk_score = np.empty(n_samples)
 
-    device_risk_score[legit_mask] = rng.beta(
-        1.4, 5.5, size=int(legit_mask.sum())
-    )
+    device_risk_score[legit_mask] = rng.beta(1.4, 5.5, size=int(legit_mask.sum()))
 
-    device_risk_score[fraud_mask] = rng.beta(
-        3.0, 2.2, size=int(fraud_mask.sum())
-    )
+    device_risk_score[fraud_mask] = rng.beta(3.0, 2.2, size=int(fraud_mask.sum()))
 
-    ip_risk_score[legit_mask] = rng.beta(
-        1.3, 5.2, size=int(legit_mask.sum())
-    )
+    ip_risk_score[legit_mask] = rng.beta(1.3, 5.2, size=int(legit_mask.sum()))
 
-    ip_risk_score[fraud_mask] = rng.beta(
-        2.8, 2.4, size=int(fraud_mask.sum())
-    )
+    ip_risk_score[fraud_mask] = rng.beta(2.8, 2.4, size=int(fraud_mask.sum()))
 
-    noisy_legit = (
-        legit_mask
-        & (rng.random(n_samples) < 0.06)
-    )
+    noisy_legit = legit_mask & (rng.random(n_samples) < 0.06)
 
-    device_risk_score[noisy_legit] = rng.beta(
-        3.0, 2.0, size=int(noisy_legit.sum())
-    )
+    device_risk_score[noisy_legit] = rng.beta(3.0, 2.0, size=int(noisy_legit.sum()))
 
-    ip_risk_score[noisy_legit] = rng.beta(
-        2.8, 2.2, size=int(noisy_legit.sum())
-    )
+    ip_risk_score[noisy_legit] = rng.beta(2.8, 2.2, size=int(noisy_legit.sum()))
 
-    low_risk_fraud = (
-        fraud_mask
-        & (rng.random(n_samples) < 0.12)
-    )
+    low_risk_fraud = fraud_mask & (rng.random(n_samples) < 0.12)
 
-    device_risk_score[low_risk_fraud] = rng.beta(
-        1.5, 4.5, size=int(low_risk_fraud.sum())
-    )
+    device_risk_score[low_risk_fraud] = rng.beta(1.5, 4.5, size=int(low_risk_fraud.sum()))
 
-    ip_risk_score[low_risk_fraud] = rng.beta(
-        1.5, 4.2, size=int(low_risk_fraud.sum())
-    )
+    ip_risk_score[low_risk_fraud] = rng.beta(1.5, 4.2, size=int(low_risk_fraud.sum()))
 
     device_risk_score = np.round(
         np.clip(device_risk_score, 0, 1),
@@ -261,22 +267,24 @@ def generate_synthetic_fraud_dataset(
     )
 
     # Build original dataset
-    df = pd.DataFrame({
-        "transaction_id": np.arange(1, n_samples + 1),
-        "user_id": rng.integers(
-            10_000,
-            99_999,
-            size=n_samples,
-        ),
-        "amount": amount,
-        "hour": hour,
-        "device_risk_score": device_risk_score,
-        "ip_risk_score": ip_risk_score,
-        "transaction_type": transaction_type,
-        "merchant_category": merchant_category,
-        "country": country,
-        TARGET_COL: is_fraud.astype(int),
-    })
+    df = pd.DataFrame(
+        {
+            "transaction_id": np.arange(1, n_samples + 1),
+            "user_id": rng.integers(
+                10_000,
+                99_999,
+                size=n_samples,
+            ),
+            "amount": amount,
+            "hour": hour,
+            "device_risk_score": device_risk_score,
+            "ip_risk_score": ip_risk_score,
+            "transaction_type": transaction_type,
+            "merchant_category": merchant_category,
+            "country": country,
+            TARGET_COL: is_fraud.astype(int),
+        }
+    )
 
     # Add engineered features
     df = add_engineered_features(df)
@@ -293,9 +301,7 @@ def generate_synthetic_fraud_dataset(
 def parse_args(
     argv: Sequence[str] | None = None,
 ) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Generate a synthetic financial fraud dataset."
-    )
+    parser = argparse.ArgumentParser(description="Generate a synthetic financial fraud dataset.")
 
     parser.add_argument(
         "--output",

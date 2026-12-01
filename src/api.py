@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -12,7 +11,6 @@ from .score_new_transactions import (
     score_dataframe,
 )
 from .validation import DataValidationError
-
 
 app = FastAPI(
     title="SentinelGuard Fraud Detection API",
@@ -28,9 +26,7 @@ app = FastAPI(
 try:
     MODEL, THRESHOLD = load_model_and_threshold()
 except (FileNotFoundError, ValueError, KeyError) as exc:
-    raise RuntimeError(
-        f"Could not initialize SentinelGuard API: {exc}"
-    ) from exc
+    raise RuntimeError(f"Could not initialize SentinelGuard API: {exc}") from exc
 
 
 class TransactionInput(BaseModel):
@@ -90,9 +86,7 @@ def run_scoring(transactions: list[dict]) -> dict:
         )
 
         # Convert pandas values into JSON-compatible records.
-        records = json.loads(
-            scored_df.to_json(orient="records")
-        )
+        records = json.loads(scored_df.to_json(orient="records"))
 
         flagged_count = int(scored_df["fraud_flag"].sum())
 
@@ -121,18 +115,13 @@ def run_scoring(transactions: list[dict]) -> dict:
 def predict_transaction(transaction: TransactionInput):
     """Predict fraud risk for one transaction."""
 
-    return run_scoring([
-        transaction.model_dump()
-    ])
+    return run_scoring([transaction.model_dump()])
 
 
 @app.post("/predict/batch")
 def predict_batch(batch: BatchTransactionInput):
     """Predict fraud risk for multiple transactions."""
 
-    transactions = [
-        transaction.model_dump()
-        for transaction in batch.transactions
-    ]
+    transactions = [transaction.model_dump() for transaction in batch.transactions]
 
     return run_scoring(transactions)

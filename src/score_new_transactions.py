@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -24,14 +23,12 @@ def load_model_and_threshold():
 
     if not model_path.exists():
         raise FileNotFoundError(
-            f"Model not found at {model_path}. "
-            "Run `python -m src.train_model` first."
+            f"Model not found at {model_path}. " "Run `python -m src.train_model` first."
         )
 
     if not threshold_path.exists():
         raise FileNotFoundError(
-            f"Threshold file not found at {threshold_path}. "
-            "Run `python -m src.evaluate` first."
+            f"Threshold file not found at {threshold_path}. " "Run `python -m src.evaluate` first."
         )
 
     model = joblib.load(model_path)
@@ -40,13 +37,9 @@ def load_model_and_threshold():
         threshold_info = json.load(f)
 
     if "threshold" not in threshold_info:
-        raise ValueError(
-            "The threshold.json file does not contain a 'threshold' value."
-        )
+        raise ValueError("The threshold.json file does not contain a 'threshold' value.")
 
-    threshold = validate_threshold(
-        float(threshold_info["threshold"])
-    )
+    threshold = validate_threshold(float(threshold_info["threshold"]))
 
     return model, threshold
 
@@ -60,9 +53,7 @@ def score_dataframe(
     """Score transactions and preserve engineered features for explanations."""
 
     if df.empty:
-        raise DataValidationError(
-            "Cannot score an empty transaction dataset."
-        )
+        raise DataValidationError("Cannot score an empty transaction dataset.")
 
     threshold = validate_threshold(threshold)
 
@@ -80,14 +71,10 @@ def score_dataframe(
     df_scored["fraud_probability"] = probs
     df_scored["fraud_flag"] = preds
 
-    df_scored = (
-        df_scored
-        .sort_values(
-            "fraud_probability",
-            ascending=False,
-        )
-        .reset_index(drop=True)
-    )
+    df_scored = df_scored.sort_values(
+        "fraud_probability",
+        ascending=False,
+    ).reset_index(drop=True)
 
     df_scored = add_reason_codes(
         df_scored,
@@ -108,9 +95,7 @@ def score_file(
     input_csv = Path(input_csv)
 
     if not input_csv.exists():
-        raise FileNotFoundError(
-            f"Input CSV not found: {input_csv}"
-        )
+        raise FileNotFoundError(f"Input CSV not found: {input_csv}")
 
     df = pd.read_csv(input_csv)
 
@@ -121,9 +106,7 @@ def score_file(
     )
 
     if output_csv is None:
-        output_csv = input_csv.with_name(
-            input_csv.stem + "_scored.csv"
-        )
+        output_csv = input_csv.with_name(input_csv.stem + "_scored.csv")
 
     output_csv = Path(output_csv)
     output_csv.parent.mkdir(
@@ -138,10 +121,7 @@ def score_file(
 
     print(f"Saved scored transactions to: {output_csv}")
     print(f"Rows scored: {len(df_scored):,}")
-    print(
-        "Flagged transactions: "
-        f"{int(df_scored['fraud_flag'].sum()):,}"
-    )
+    print("Flagged transactions: " f"{int(df_scored['fraud_flag'].sum()):,}")
 
     return output_csv
 
@@ -151,9 +131,7 @@ def main():
 
     import argparse
 
-    parser = argparse.ArgumentParser(
-        description="Score new transactions for fraud risk."
-    )
+    parser = argparse.ArgumentParser(description="Score new transactions for fraud risk.")
 
     parser.add_argument(
         "input_csv",
@@ -176,9 +154,7 @@ def main():
             args.output_csv,
         )
     except DataValidationError as exc:
-        raise SystemExit(
-            f"Input validation failed: {exc}"
-        ) from exc
+        raise SystemExit(f"Input validation failed: {exc}") from exc
 
 
 if __name__ == "__main__":

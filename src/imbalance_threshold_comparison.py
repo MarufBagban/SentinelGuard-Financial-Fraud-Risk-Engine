@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -17,32 +16,23 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import Pipeline
 
-from .config import RANDOM_STATE, TARGET_COL
-from .features import build_preprocessor, build_model
+from .config import RANDOM_STATE
+from .features import build_model, build_preprocessor
 from .imbalance_experiment import (
     apply_smote_to_training_data,
     build_logistic_pipeline,
     load_data,
 )
-from .validation import validate_training_dataframe
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-TRAIN_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "transactions_train.csv"
-)
-VALIDATION_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
-)
+TRAIN_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_train.csv"
+VALIDATION_PATH = PROJECT_ROOT / "data" / "processed" / "transactions_validation.csv"
 
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "metrics"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-THRESHOLDS = [
-    round(value / 100, 2)
-    for value in range(10, 95, 5)
-]
+THRESHOLDS = [round(value / 100, 2) for value in range(10, 95, 5)]
 
 TARGET_RECALL = 0.80
 
@@ -96,21 +86,11 @@ def calculate_threshold_metrics(
 
     return {
         "threshold": threshold,
-        "precision": float(
-            precision_score(y_true, predictions, zero_division=0)
-        ),
-        "recall": float(
-            recall_score(y_true, predictions, zero_division=0)
-        ),
-        "f1": float(
-            f1_score(y_true, predictions, zero_division=0)
-        ),
-        "false_positive_rate": float(
-            fp / (fp + tn) if (fp + tn) else 0.0
-        ),
-        "specificity": float(
-            tn / (tn + fp) if (tn + fp) else 0.0
-        ),
+        "precision": float(precision_score(y_true, predictions, zero_division=0)),
+        "recall": float(recall_score(y_true, predictions, zero_division=0)),
+        "f1": float(f1_score(y_true, predictions, zero_division=0)),
+        "false_positive_rate": float(fp / (fp + tn) if (fp + tn) else 0.0),
+        "specificity": float(tn / (tn + fp) if (tn + fp) else 0.0),
         "flagged_rate": float(predictions.mean()),
         "tp": int(tp),
         "fp": int(fp),
@@ -183,9 +163,7 @@ def main():
             )
 
             metrics["experiment"] = name
-            metrics["roc_auc"] = float(
-                roc_auc_score(y_validation, probabilities)
-            )
+            metrics["roc_auc"] = float(roc_auc_score(y_validation, probabilities))
             metrics["average_precision"] = float(
                 average_precision_score(y_validation, probabilities)
             )
@@ -198,10 +176,7 @@ def main():
             key=lambda row: row["f1"],
         )
 
-        high_recall_candidates = [
-            row for row in model_results
-            if row["recall"] > TARGET_RECALL
-        ]
+        high_recall_candidates = [row for row in model_results if row["recall"] > TARGET_RECALL]
 
         best_high_recall = (
             min(

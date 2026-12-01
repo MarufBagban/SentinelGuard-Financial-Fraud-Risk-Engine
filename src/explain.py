@@ -5,16 +5,15 @@ import scipy.sparse as sp
 import shap
 
 from .config import (
+    CATEGORICAL_FEATURES,
     FIGURES_DIR,
     MODELS_DIR,
+    NUMERIC_FEATURES,
     PROCESSED_DATA_DIR,
     TARGET_COL,
-    NUMERIC_FEATURES,
-    CATEGORICAL_FEATURES,
 )
-from .validation import validate_training_dataframe
 from .reason_codes import positive_class_shap_values
-
+from .validation import validate_training_dataframe
 
 
 def load_model_and_test():
@@ -23,17 +22,13 @@ def load_model_and_test():
     model_path = MODELS_DIR / "fraud_pipeline.joblib"
 
     if not model_path.exists():
-        raise FileNotFoundError(
-            f"Model not found at {model_path}. "
-            "Run train_model.py first."
-        )
+        raise FileNotFoundError(f"Model not found at {model_path}. " "Run train_model.py first.")
 
     test_path = PROCESSED_DATA_DIR / "transactions_test.csv"
 
     if not test_path.exists():
         raise FileNotFoundError(
-            f"Test dataset not found at {test_path}. "
-            "Run data_prep.py first."
+            f"Test dataset not found at {test_path}. " "Run data_prep.py first."
         )
 
     model = joblib.load(model_path)
@@ -44,15 +39,12 @@ def load_model_and_test():
         context="processed test data",
     )
 
-    feature_columns = (
-        NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    )
+    feature_columns = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
     X_test = test_df[feature_columns].copy()
     y_test = test_df[TARGET_COL].astype(int)
 
     return model, X_test, y_test
-
 
 
 def compute_and_plot_global_shap(

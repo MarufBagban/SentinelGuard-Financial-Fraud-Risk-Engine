@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -31,13 +30,12 @@ from src.reason_codes import (  # noqa: E402
     split_reason_codes,
 )
 from src.score_new_transactions import score_dataframe  # noqa: E402
-from src.validation import (
+from src.validation import (  # noqa: E402
     RAW_FEATURE_COLUMNS,
     DataValidationError,
     validate_scoring_dataframe,
     validate_threshold,
 )
-
 
 # ------------- Helpers for loading model, metadata, and data ------------------
 
@@ -47,10 +45,7 @@ def load_model():
     model_path = PROJECT_ROOT / "models" / "fraud_pipeline.joblib"
 
     if not model_path.exists():
-        st.error(
-            f"Model not found at {model_path}. "
-            "Run `python -m src.train_model` first."
-        )
+        st.error(f"Model not found at {model_path}. " "Run `python -m src.train_model` first.")
         st.stop()
 
     return joblib.load(model_path)
@@ -91,8 +86,7 @@ def load_sample_data() -> pd.DataFrame:
 
     if not test_path.exists():
         st.error(
-            f"Processed test data not found at {test_path}. "
-            "Run `python -m src.data_prep` first."
+            f"Processed test data not found at {test_path}. " "Run `python -m src.data_prep` first."
         )
         st.stop()
 
@@ -186,11 +180,7 @@ def explain_single_transaction(
     ]
 
     features_df = df_scored.drop(
-        columns=[
-            column
-            for column in cols_to_drop
-            if column in df_scored.columns
-        ]
+        columns=[column for column in cols_to_drop if column in df_scored.columns]
     )
 
     x_row = features_df.iloc[[row_idx]]
@@ -199,11 +189,7 @@ def explain_single_transaction(
     try:
         import scipy.sparse as sp
 
-        x_for_shap = (
-            x_transformed.toarray()
-            if sp.issparse(x_transformed)
-            else x_transformed
-        )
+        x_for_shap = x_transformed.toarray() if sp.issparse(x_transformed) else x_transformed
     except ImportError:
         x_for_shap = x_transformed
 
@@ -255,13 +241,9 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
     model = load_model()
     threshold_info = load_threshold()
 
-    train_metrics = load_json_file(
-        METRICS_DIR / "metrics.json"
-    )
+    train_metrics = load_json_file(METRICS_DIR / "metrics.json")
 
-    evaluation_summary = load_json_file(
-        METRICS_DIR / "evaluation_summary.json"
-    )
+    evaluation_summary = load_json_file(METRICS_DIR / "evaluation_summary.json")
 
     model_metadata = build_model_metadata(
         model,
@@ -270,9 +252,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
         evaluation_summary,
     )
 
-    default_threshold = float(
-        model_metadata.get("saved_threshold") or 0.5
-    )
+    default_threshold = float(model_metadata.get("saved_threshold") or 0.5)
 
     st.sidebar.header("Controls")
 
@@ -286,9 +266,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
         step=0.01,
     )
 
-    st.sidebar.caption(
-        f"Saved threshold: {default_threshold:.2f}"
-    )
+    st.sidebar.caption(f"Saved threshold: {default_threshold:.2f}")
 
     st.sidebar.markdown("### Data source")
 
@@ -302,9 +280,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
         st.sidebar.success("Using uploaded data.")
     else:
         df_raw = load_sample_data()
-        st.sidebar.info(
-            "No file uploaded. Using sample test data from the project."
-        )
+        st.sidebar.info("No file uploaded. Using sample test data from the project.")
 
     # Corrected indentation in the required columns expander.
     with st.sidebar.expander("Required upload columns"):
@@ -469,11 +445,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
             "Critical",
         ]
 
-        risk_counts = (
-            df_scored["risk_band"]
-            .value_counts()
-            .reindex(risk_order, fill_value=0)
-        )
+        risk_counts = df_scored["risk_band"].value_counts().reindex(risk_order, fill_value=0)
 
         st.bar_chart(risk_counts)
 
@@ -524,9 +496,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
             "with fraud probabilities, risk bands, and reason codes."
         )
 
-        scored_csv = df_scored.to_csv(
-            index=False
-        ).encode("utf-8")
+        scored_csv = df_scored.to_csv(index=False).encode("utf-8")
 
         st.download_button(
             label="Download Scored Transactions CSV",
@@ -563,11 +533,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
             index=0,
         )
 
-        row_idx = int(
-            df_scored.index[
-                df_scored[id_col] == selected_id
-            ][0]
-        )
+        row_idx = int(df_scored.index[df_scored[id_col] == selected_id][0])
 
     else:
         row_idx = int(
@@ -600,9 +566,7 @@ This app wraps a trained fraud detection model into an **interactive risk dashbo
     if "reason_codes" in row.index:
         st.markdown("**Analyst reason codes**")
 
-        for reason in split_reason_codes(
-            row.get("reason_codes")
-        ):
+        for reason in split_reason_codes(row.get("reason_codes")):
             st.write(f"- {reason}")
 
     st.markdown("**Feature contribution (SHAP)**")
