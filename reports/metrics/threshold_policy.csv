@@ -1,0 +1,7 @@
+policy,status,rationale,threshold,precision,recall,f1,false_positive_rate,specificity,flagged_rate,cost,normalized_cost,tp,fp,tn,fn
+cost_optimized,available,Minimizes expected business cost using configured false-positive and false-negative costs.,0.28,0.13733905579399142,0.7804878048780488,0.23357664233576642,0.4152892561983471,0.5847107438016529,0.4438095238095238,291.0,0.5542857142857143,32,201,283,9
+balanced_f1,available,Maximizes F1 to balance precision and recall.,0.55,0.42857142857142855,0.2926829268292683,0.34782608695652173,0.03305785123966942,0.9669421487603306,0.05333333333333334,306.0,0.5828571428571429,12,16,468,29
+high_recall,available,Achieves recall greater than 80% while minimizing cost.,0.27,0.12790697674418605,0.8048780487804879,0.22073578595317725,0.46487603305785125,0.5351239669421488,0.49142857142857144,305.0,0.580952380952381,33,225,259,8
+high_precision,available,Maintains precision of at least 70% while preserving as much recall as possible.,0.72,0.7,0.17073170731707318,0.2745098039215686,0.006198347107438017,0.993801652892562,0.01904761904761905,343.0,0.6533333333333333,7,3,481,34
+review_capacity,available,Keeps the flagged/review rate at or below 10%.,0.46,0.35,0.34146341463414637,0.34567901234567905,0.05371900826446281,0.9462809917355371,0.0761904761904762,296.0,0.5638095238095238,14,26,458,27
+target_compliant,target_not_met,No tested threshold simultaneously achieved recall greater than 80% and false positive rate below 5%.,,,,,,,,,,,,,

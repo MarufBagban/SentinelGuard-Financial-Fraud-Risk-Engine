@@ -1,0 +1,32 @@
+{
+  "model": "Tuned XGBoost",
+  "tuning_method": "RandomizedSearchCV",
+  "cv_folds": 3,
+  "iterations": 20,
+  "scoring": "average_precision",
+  "best_cv_average_precision": 0.3617990578826851,
+  "best_parameters": {
+    "clf__subsample": 0.7,
+    "clf__reg_lambda": 2,
+    "clf__n_estimators": 150,
+    "clf__min_child_weight": 5,
+    "clf__max_depth": 3,
+    "clf__learning_rate": 0.03,
+    "clf__colsample_bytree": 0.9
+  },
+  "tuning_time_seconds": 32.7057,
+  "validation_metrics_at_0.50": {
+    "threshold": 0.5,
+    "roc_auc": 0.7183027615400122,
+    "average_precision": 0.309540070941597,
+    "precision": 0.2191780821917808,
+    "recall": 0.3902439024390244,
+    "f1": 0.2807017543859649,
+    "false_positive_rate": 0.11776859504132231,
+    "tp": 16,
+    "fp": 57,
+    "tn": 427,
+    "fn": 25
+  },
+  "warning": "Validation results are for model selection. Final performance must be measured on untouched test data."
+}

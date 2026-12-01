@@ -1,0 +1,50 @@
+[
+  {
+    "model": "Logistic Regression",
+    "roc_auc": 0.7264160451521872,
+    "average_precision": 0.30595944108692485,
+    "precision": 0.15833333333333333,
+    "recall": 0.4634146341463415,
+    "f1": 0.2360248447204969,
+    "false_positive_rate": 0.20867768595041322,
+    "specificity": 0.7913223140495868,
+    "flagged_rate": 0.22857142857142856,
+    "tp": 19,
+    "fp": 101,
+    "tn": 383,
+    "fn": 22,
+    "training_time_seconds": 0.1067
+  },
+  {
+    "model": "Random Forest",
+    "roc_auc": 0.7207720217698046,
+    "average_precision": 0.28759308983042897,
+    "precision": 0.3870967741935484,
+    "recall": 0.2926829268292683,
+    "f1": 0.3333333333333333,
+    "false_positive_rate": 0.03925619834710744,
+    "specificity": 0.9607438016528925,
+    "flagged_rate": 0.05904761904761905,
+    "tp": 12,
+    "fp": 19,
+    "tn": 465,
+    "fn": 29,
+    "training_time_seconds": 1.0961
+  },
+  {
+    "model": "XGBoost",
+    "roc_auc": 0.7274742995363838,
+    "average_precision": 0.3111416352876769,
+    "precision": 0.3409090909090909,
+    "recall": 0.36585365853658536,
+    "f1": 0.35294117647058826,
+    "false_positive_rate": 0.05991735537190083,
+    "specificity": 0.9400826446280992,
+    "flagged_rate": 0.0838095238095238,
+    "tp": 15,
+    "fp": 29,
+    "tn": 455,
+    "fn": 26,
+    "training_time_seconds": 1.0929
+  }
+]

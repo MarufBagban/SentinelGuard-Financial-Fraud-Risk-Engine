@@ -1,0 +1,88 @@
+{
+  "threshold_selection_dataset": "validation",
+  "final_evaluation_dataset": "test",
+  "validation_probability_metrics": {
+    "roc_auc": 0.7207720217698046,
+    "average_precision": 0.28759308983042897,
+    "brier_score": 0.1141695023577917
+  },
+  "test_probability_metrics": {
+    "roc_auc": 0.701622656722435,
+    "average_precision": 0.3813600716620151,
+    "brier_score": 0.11569777494061917
+  },
+  "positive_rate_validation": 0.07809523809523809,
+  "positive_rate_test": 0.07809523809523809,
+  "n_train_samples": 2450,
+  "n_validation_samples": 525,
+  "n_test_samples": 525,
+  "best_threshold": {
+    "threshold": 0.28,
+    "tp": 32,
+    "fp": 201,
+    "tn": 283,
+    "fn": 9,
+    "precision": 0.13733905579399142,
+    "recall": 0.7804878048780488,
+    "f1": 0.23357664233576642,
+    "false_positive_rate": 0.4152892561983471,
+    "specificity": 0.5847107438016529,
+    "flagged_rate": 0.4438095238095238,
+    "cost": 291.0,
+    "normalized_cost": 0.5542857142857143
+  },
+  "final_test_metrics_at_selected_threshold": {
+    "threshold": 0.28,
+    "tp": 29,
+    "fp": 218,
+    "tn": 266,
+    "fn": 12,
+    "precision": 0.11740890688259109,
+    "recall": 0.7073170731707317,
+    "f1": 0.2013888888888889,
+    "false_positive_rate": 0.45041322314049587,
+    "specificity": 0.5495867768595041,
+    "flagged_rate": 0.4704761904761905,
+    "cost": 338.0,
+    "normalized_cost": 0.6438095238095238
+  },
+  "baseline_metrics": {
+    "majority_class": {
+      "roc_auc": 0.5,
+      "average_precision": 0.07809523809523809,
+      "brier_score": 0.07809523809523809,
+      "strategy": "most_frequent"
+    },
+    "empirical_prior": {
+      "roc_auc": 0.5,
+      "average_precision": 0.07809523809523809,
+      "brier_score": 0.07199683465222823,
+      "strategy": "prior"
+    },
+    "stratified_random": {
+      "roc_auc": 0.5033259423503326,
+      "average_precision": 0.07860627177700348,
+      "brier_score": 0.15428571428571428,
+      "strategy": "stratified"
+    }
+  },
+  "cost_false_negative": 10.0,
+  "cost_false_positive": 1.0,
+  "artifacts": {
+    "threshold_search_json": "reports/metrics/threshold_search.json",
+    "threshold_search_csv": "reports/metrics/threshold_search.csv",
+    "threshold_json": "models/threshold.json",
+    "roc_curve": "reports/figures/roc_curve.png",
+    "pr_curve": "reports/figures/pr_curve.png",
+    "calibration_curve": "reports/figures/calibration_curve.png",
+    "threshold_cost_curve": "reports/figures/threshold_cost_curve.png",
+    "threshold_tradeoffs": "reports/figures/threshold_tradeoffs.png",
+    "confusion_matrix": "reports/figures/confusion_matrix.png"
+  },
+  "threshold_policy_artifacts": {
+    "json": "reports/metrics/threshold_policy.json",
+    "csv": "reports/metrics/threshold_policy.csv",
+    "markdown": "reports/metrics/threshold_policy.md"
+  },
+  "note": "Threshold selected using validation data only. Final metrics are calculated on the separate test dataset. This is a synthetic demonstration, not a real-world banking performance benchmark."
+}

@@ -1,0 +1,53 @@
+{
+  "roc_auc": 0.7207720217698046,
+  "average_precision": 0.28759308983042897,
+  "brier_score": 0.1141695023577917,
+  "classification_report_default_threshold": {
+    "0": {
+      "precision": 0.9412955465587044,
+      "recall": 0.9607438016528925,
+      "f1-score": 0.950920245398773,
+      "support": 484.0
+    },
+    "1": {
+      "precision": 0.3870967741935484,
+      "recall": 0.2926829268292683,
+      "f1-score": 0.3333333333333333,
+      "support": 41.0
+    },
+    "accuracy": 0.9085714285714286,
+    "macro avg": {
+      "precision": 0.6641961603761264,
+      "recall": 0.6267133642410804,
+      "f1-score": 0.6421267893660532,
+      "support": 525.0
+    },
+    "weighted avg": {
+      "precision": 0.8980152614787589,
+      "recall": 0.9085714285714286,
+      "f1-score": 0.9026896484565197,
+      "support": 525.0
+    }
+  },
+  "n_train_samples": 2450,
+  "n_validation_samples": 525,
+  "positive_rate_train": 0.07877551020408163,
+  "positive_rate_validation": 0.07809523809523809,
+  "evaluation_dataset": "validation",
+  "feature_columns": [
+    "amount",
+    "hour",
+    "device_risk_score",
+    "ip_risk_score",
+    "log_amount",
+    "combined_risk_score",
+    "risk_score_difference",
+    "amount_risk_interaction",
+    "is_night",
+    "transaction_type",
+    "merchant_category",
+    "country",
+    "time_period"
+  ],
+  "note": "This synthetic demo dataset has overlapping classes and injected label noise. Validation metrics are workflow checks, not real-world fraud benchmark results. The final test dataset is kept separate for final evaluation."
+}
